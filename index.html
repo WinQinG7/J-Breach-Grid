@@ -11,7 +11,6 @@
     :root {
       --bg-void: #05080d;
       --bg-panel: #090e16;
-      --pref-fill: #0a111c;
       --border-dim: #1a2738;
       --border-cyan: rgba(0, 229, 255, 0.28);
       --border-bright: #00e5ff;
@@ -19,11 +18,11 @@
       --text-muted: #7f93ab;
       --text-dim: #4e6178;
       --accent-cyan: #00e5ff;
-      --accent-green: #10b981;
       --accent-amber: #f5b700;
       --col-red: #ff4d6d;
       --col-yellow: #ffd166;
       --col-blue: #4da3ff;
+      --pref-fill: #0a111c;
       --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
       --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans", "Microsoft YaHei", "Noto Sans JP", sans-serif;
     }
@@ -44,7 +43,6 @@
       -webkit-font-smoothing: antialiased;
     }
 
-    /* Subtle cyan terminal grid background */
     body::before {
       content: "";
       position: fixed;
@@ -58,26 +56,25 @@
     }
 
     /* =====================================================================
-       Fluorescent Dot Twinkle Animation (No SVG <filter> needed)
+       Fluorescent Dot Blink Animation (Strict 4s cycle: 2s ON / 2s OFF)
        ===================================================================== */
-    @keyframes twinkle {
-      0%, 100% {
-        opacity: 0.28;
-        transform: scale(0.86);
-      }
-      50% {
+    @keyframes blink2s {
+      0%, 45% {
         opacity: 1;
-        transform: scale(1.12);
+      }
+      50%, 95% {
+        opacity: 0;
+      }
+      100% {
+        opacity: 1;
       }
     }
 
     .dot-node {
       transform-box: fill-box;
       transform-origin: center;
-      animation-name: twinkle;
-      animation-timing-function: ease-in-out;
-      animation-iteration-count: infinite;
-      will-change: opacity, transform;
+      animation: blink2s 4s ease-in-out infinite;
+      will-change: opacity;
     }
 
     /* =====================================================================
@@ -331,12 +328,12 @@
       top: 14px;
       left: 50%;
       transform: translateX(-50%) translateY(-4px);
-      width: 292px;
-      max-width: calc(100vw - 28px);
+      width: 300px;
+      max-width: 92vw;
       background: rgba(9, 14, 22, 0.96);
       border: 1px solid var(--border-cyan);
       border-radius: 6px;
-      padding: 12px 14px;
+      padding: 13px 15px;
       box-shadow: 0 12px 28px rgba(0, 0, 0, 0.72);
       z-index: 25;
       opacity: 0;
@@ -359,35 +356,36 @@
       justify-content: space-between;
       align-items: flex-start;
       gap: 8px;
-      margin-bottom: 8px;
+      margin-bottom: 9px;
     }
 
     .tt-code {
       font-family: var(--font-mono);
-      font-size: 10px;
+      font-size: 12px;
       color: var(--accent-cyan);
       letter-spacing: 0.08em;
     }
 
     .tt-name {
-      font-size: 15px;
+      font-size: 19px;
       font-weight: 700;
-      margin-top: 1px;
+      margin-top: 2px;
     }
 
     .tt-close {
       display: none;
-      width: 22px;
-      height: 22px;
+      width: 26px;
+      height: 26px;
       border-radius: 4px;
       border: 1px solid var(--border-dim);
       background: var(--bg-void);
       color: var(--text-primary);
-      font-size: 14px;
+      font-size: 17px;
       line-height: 1;
       cursor: pointer;
       align-items: center;
       justify-content: center;
+      flex-shrink: 0;
     }
 
     .safe-tooltip.pinned .tt-close {
@@ -404,19 +402,19 @@
       justify-content: space-between;
       align-items: baseline;
       font-family: var(--font-mono);
-      font-size: 11px;
+      font-size: 14px;
       color: var(--text-muted);
-      margin-bottom: 6px;
+      margin-bottom: 7px;
     }
 
     .tt-total strong {
-      font-size: 14px;
+      font-size: 19px;
       color: var(--text-primary);
     }
 
     .ratio-bar {
       width: 100%;
-      height: 6px;
+      height: 7px;
       border-radius: 3px;
       background: #0a101a;
       overflow: hidden;
@@ -432,7 +430,7 @@
       display: grid;
       grid-template-columns: repeat(3, 1fr);
       gap: 6px;
-      margin-top: 9px;
+      margin-top: 10px;
       font-family: var(--font-mono);
     }
 
@@ -440,19 +438,19 @@
       background: var(--bg-void);
       border: 1px solid var(--border-dim);
       border-radius: 4px;
-      padding: 5px 4px;
+      padding: 6px 4px;
       text-align: center;
     }
 
     .tt-cell .n {
       display: block;
-      font-size: 13px;
+      font-size: 17px;
       font-weight: 700;
     }
 
     .tt-cell .l {
       display: block;
-      font-size: 8.5px;
+      font-size: 11.5px;
       color: var(--text-muted);
       margin-top: 2px;
     }
@@ -462,9 +460,9 @@
     .tt-cell.blue .n { color: var(--col-blue); }
 
     .tt-hint {
-      margin-top: 7px;
+      margin-top: 8px;
       font-family: var(--font-mono);
-      font-size: 9.5px;
+      font-size: 12px;
       color: var(--text-dim);
       text-align: right;
     }
@@ -807,6 +805,15 @@
     // =========================================================================
     // 5. Data Fetcher
     // =========================================================================
+    // Helper to create SVG elements with attributes
+    function svgEl(tag, attrs = {}) {
+      const el = document.createElementNS(SVG_NS, tag);
+      for (const [k, v] of Object.entries(attrs)) {
+        el.setAttribute(k, v);
+      }
+      return el;
+    }
+
     async function loadData() {
       const badge = document.getElementById("feed-badge");
       try {
@@ -828,22 +835,22 @@
       renderAll();
     }
 
-    // =========================================================================
-    // 6. SVG Helpers & Guaranteed-Visible Fluorescent Dots Rendering
-    // =========================================================================
-    function svgEl(tag, attrs = {}) {
-      const el = document.createElementNS(SVG_NS, tag);
-      for (const [k, v] of Object.entries(attrs)) {
-        el.setAttribute(k, v);
-      }
-      return el;
-    }
-
-    // Deterministic pseudo-random in [0, 1) for stable twinkle schedules
+    // Deterministic pseudo-random in [0, 1) for stable shuffles & blink delays
     function hashRand(seed) {
       let h = (seed | 0) * 374761393 + 668265263;
       h = (h ^ (h >> 13)) * 1274126177;
       return ((h ^ (h >> 16)) >>> 0) / 4294967295;
+    }
+
+    // Deterministic seeded Fisher-Yates shuffle
+    function seededShuffle(arr, seedBase) {
+      for (let i = arr.length - 1; i > 0; i--) {
+        const j = Math.floor(hashRand(seedBase + i * 31) * (i + 1));
+        const tmp = arr[i];
+        arr[i] = arr[j];
+        arr[j] = tmp;
+      }
+      return arr;
     }
 
     function applyLang() {
@@ -890,12 +897,21 @@
       layer.innerHTML = "";
 
       const SPACING = 7.5;
-      const HALO_R = 3.8;
-      const CORE_R = 1.7;
+      const HALO_R = 3.6;
+      const CORE_R = 1.65;
+
+      // Compute national maximum total incidents for proportional sparse fill
+      let maxTotal = 1;
+      PREF_META.forEach(p => {
+        const s = data.prefectures[p.code] || { confirmed: 0, suspected: 0, none: 0 };
+        const t = s.confirmed + s.suspected + s.none;
+        if (t > maxTotal) maxTotal = t;
+      });
 
       PREF_META.forEach((p, prefIdx) => {
         const stats = data.prefectures[p.code] || { confirmed: 0, suspected: 0, none: 0 };
         const total = stats.confirmed + stats.suspected + stats.none;
+        const prefSeed = parseInt(p.code, 10) * 9973 + 101;
 
         // Simple clipPath ONLY (no <filter> or <mask>) for 100% browser visibility
         const clipId = `clip-${p.code}`;
@@ -922,35 +938,49 @@
         // Append to DOM BEFORE calling getBBox()
         layer.appendChild(group);
 
-        const bbox = basePath.getBBox();
-        const rRatio = total > 0 ? stats.confirmed / total : 0;
-        const yRatio = total > 0 ? stats.suspected / total : 0;
-        const rEndY = bbox.y + bbox.height * rRatio;
-        const yEndY = bbox.y + bbox.height * (rRatio + yRatio);
+        if (total > 0) {
+          const bbox = basePath.getBBox();
 
-        // Populate grid of paired halo + core circles clipped strictly to this prefecture
-        let dotIdx = 0;
-        for (let cy = bbox.y + 4; cy <= bbox.y + bbox.height - 2; cy += SPACING) {
-          for (let cx = bbox.x + 4; cx <= bbox.x + bbox.width - 2; cx += SPACING) {
-            let color = "#4da3ff";
-            let haloOpacity = "0.26";
-            if (total > 0) {
-              if (cy < rEndY) {
-                color = "#ff4d6d";
-                haloOpacity = "0.28";
-              } else if (cy < yEndY) {
-                color = "#ffd166";
-                haloOpacity = "0.26";
-              }
+          // Collect all grid slots inside this prefecture's bounding box
+          const slots = [];
+          for (let cy = bbox.y + 4; cy <= bbox.y + bbox.height - 2; cy += SPACING) {
+            for (let cx = bbox.x + 4; cx <= bbox.x + bbox.width - 2; cx += SPACING) {
+              slots.push([cx, cy]);
             }
+          }
 
-            const seed = prefIdx * 1009 + dotIdx * 37;
-            const duration = (1.8 + hashRand(seed) * 2.0).toFixed(2);
-            const delay = (-hashRand(seed + 13) * 3.2).toFixed(2);
+          // Shuffle grid slots deterministically so dots are scattered randomly
+          seededShuffle(slots, prefSeed);
+
+          // Sparse fill ratio: ~20% minimum for active prefectures up to ~65% max
+          const fillRatio = 0.20 + (total / maxTotal) * 0.45;
+          const activeCount = slots.length > 0
+            ? Math.min(slots.length, Math.max(1, Math.round(slots.length * fillRatio)))
+            : 0;
+
+          // Build color pool matching confirmed / suspected / none proportions, then shuffle
+          const rCount = Math.round((stats.confirmed / total) * activeCount);
+          const yCount = Math.round((stats.suspected / total) * activeCount);
+          const bCount = Math.max(0, activeCount - rCount - yCount);
+
+          const colors = [];
+          for (let i = 0; i < rCount; i++) colors.push({ color: "#ff4d6d", halo: "0.28" });
+          for (let i = 0; i < yCount; i++) colors.push({ color: "#ffd166", halo: "0.26" });
+          for (let i = 0; i < bCount; i++) colors.push({ color: "#4da3ff", halo: "0.26" });
+          while (colors.length < activeCount) colors.push({ color: "#4da3ff", halo: "0.26" });
+          seededShuffle(colors, prefSeed + 4099);
+
+          // Render only the active subset; remaining slots stay completely empty/unlit
+          for (let i = 0; i < activeCount; i++) {
+            const slot = slots[i];
+            if (!slot) continue;
+            const [cx, cy] = slot;
+            const tone = colors[i];
+            const delay = (-hashRand(prefSeed + i * 53) * 4.0).toFixed(2);
 
             const dotGroup = svgEl("g", {
               class: "dot-node",
-              style: `animation-duration:${duration}s;animation-delay:${delay}s;`
+              style: `animation-delay:${delay}s;`
             });
 
             // Soft translucent halo circle
@@ -958,8 +988,8 @@
               cx: cx.toFixed(1),
               cy: cy.toFixed(1),
               r: String(HALO_R),
-              fill: color,
-              opacity: haloOpacity
+              fill: tone.color,
+              opacity: tone.halo
             }));
 
             // Crisp bright core circle
@@ -967,11 +997,10 @@
               cx: cx.toFixed(1),
               cy: cy.toFixed(1),
               r: String(CORE_R),
-              fill: color
+              fill: tone.color
             }));
 
             dotsClipped.appendChild(dotGroup);
-            dotIdx++;
           }
         }
 
